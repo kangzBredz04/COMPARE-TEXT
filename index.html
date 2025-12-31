@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Middleware Checker</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/assets/icon-checker.png"
+    />
+  </head>
+  <meta
+    name="description"
+    content="Middleware Compare - dua teks dengan cepat dan jelas"
+  />
+
+  <body>
+    <!-- Header -->
+    <header>
+      <div class="container">
+        <div class="header-content">
+          <div class="logo">
+            <i class="fas fa-code-compare"></i>
+            <div class="logo-text">
+              <h1>Compare<span style="color: #3498db">X</span></h1>
+              <div class="tagline">Developer-focused text comparison</div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="theme-toggle tooltip" id="themeToggle">
+              <i class="fas fa-moon"></i>
+              <span class="tooltip-text">Toggle dark mode</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Main Controls -->
+      <div class="main-controls">
+        <div class="mode-selector">
+          <label for="compareMode"
+            ><i class="fas fa-cog"></i> Compare Mode:</label
+          >
+          <select id="compareMode">
+            <option value="plain">Plain Text</option>
+            <option value="json">JSON</option>
+            <option value="xml">XML</option>
+            <option value="log">Log File</option>
+            <option value="code">Source Code</option>
+          </select>
+        </div>
+
+        <div class="ignore-options">
+          <div class="checkbox-group">
+            <input type="checkbox" id="ignoreWhitespace" checked />
+            <label for="ignoreWhitespace">Ignore whitespace</label>
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="ignoreCase" />
+            <label for="ignoreCase">Ignore case</label>
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="ignoreEmptyLines" checked />
+            <label for="ignoreEmptyLines">Ignore empty lines</label>
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="ignoreNumbers" />
+            <label for="ignoreNumbers">Ignore numbers</label>
+          </div>
+        </div>
+
+        <button class="btn btn-success" id="compareBtn">
+          <i class="fas fa-play-circle"></i> Compare Now
+        </button>
+      </div>
+
+      <!-- Comparison Layout -->
+      <div class="comparison-layout">
+        <!-- Text A Card -->
+        <div class="text-card">
+          <div class="text-card-header">
+            <div class="text-card-title">Original Text</div>
+            <div class="text-card-stats">
+              <span id="originalLines">0 lines</span> •
+              <span id="originalChars">0 chars</span>
+            </div>
+          </div>
+          <textarea
+            id="textA"
+            class="text-area"
+            placeholder="Paste or type original text here..."
+          ></textarea>
+        </div>
+
+        <!-- Swap Column -->
+        <div class="swap-container">
+          <button class="btn btn-icon tooltip" id="swapBtn">
+            <i class="fas fa-exchange-alt"></i>
+            <span class="tooltip-text">Swap texts</span>
+          </button>
+          <button class="btn btn-icon btn-danger tooltip" id="clearBtn">
+            <i class="fas fa-trash-alt"></i>
+            <span class="tooltip-text">Clear all</span>
+          </button>
+          <button class="btn btn-icon btn-secondary tooltip" id="exampleBtn">
+            <i class="fas fa-file-code"></i>
+            <span class="tooltip-text">Load JSON example</span>
+          </button>
+        </div>
+
+        <!-- Text B Card -->
+        <div class="text-card">
+          <div class="text-card-header">
+            <div class="text-card-title">Modified Text</div>
+            <div class="text-card-stats">
+              <span id="modifiedLines">0 lines</span> •
+              <span id="modifiedChars">0 chars</span>
+            </div>
+          </div>
+          <textarea
+            id="textB"
+            class="text-area"
+            placeholder="Paste or type modified text here..."
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- View Tabs -->
+      <div class="view-tabs">
+        <button class="view-tab active" data-view="side-by-side">
+          <i class="fas fa-columns"></i> Side by Side
+        </button>
+        <button class="view-tab" data-view="unified">
+          <i class="fas fa-file-alt"></i> Unified View
+        </button>
+        <button class="view-tab" data-view="differences">
+          <i class="fas fa-filter"></i> Only Differences
+        </button>
+        <button class="view-tab" data-view="summary">
+          <i class="fas fa-chart-bar"></i> Summary
+        </button>
+      </div>
+
+      <!-- Results Section -->
+      <div class="results-section">
+        <!-- Summary Cards -->
+        <div class="summary-cards" id="summaryCards" style="display: none">
+          <div class="summary-card">
+            <div class="summary-icon same">
+              <i class="fas fa-equals"></i>
+            </div>
+            <div class="summary-content">
+              <h3 id="sameCount">0</h3>
+              <p>Lines Same</p>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon added">
+              <i class="fas fa-plus"></i>
+            </div>
+            <div class="summary-content">
+              <h3 id="addedCount">0</h3>
+              <p>Lines Added</p>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon removed">
+              <i class="fas fa-minus"></i>
+            </div>
+            <div class="summary-content">
+              <h3 id="removedCount">0</h3>
+              <p>Lines Removed</p>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon changed">
+              <i class="fas fa-edit"></i>
+            </div>
+            <div class="summary-content">
+              <h3 id="changedCount">0</h3>
+              <p>Lines Changed</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Views -->
+        <div class="result-view active" id="sideBySideView">
+          <div class="result-header">
+            <span>Side by Side Comparison</span>
+            <button class="btn btn-success btn-sm" id="copySideBySide">
+              <i class="far fa-copy"></i> Copy Results
+            </button>
+          </div>
+          <div class="side-by-side-container">
+            <div class="result-content" id="sideBySideLeft"></div>
+            <div class="result-content" id="sideBySideRight"></div>
+          </div>
+        </div>
+
+        <div class="result-view" id="unifiedView">
+          <div class="result-header">
+            <span>Unified View</span>
+            <button class="btn btn-success btn-sm" id="copyUnified">
+              <i class="far fa-copy"></i> Copy Results
+            </button>
+          </div>
+          <div class="result-content" id="unifiedContent"></div>
+        </div>
+
+        <div class="result-view" id="differencesView">
+          <div class="result-header">
+            <span>Only Differences</span>
+            <button class="btn btn-success btn-sm" id="copyDifferences">
+              <i class="far fa-copy"></i> Copy Differences
+            </button>
+          </div>
+          <div class="result-content" id="differencesContent"></div>
+        </div>
+
+        <div class="result-view" id="summaryView">
+          <div class="result-header">
+            <span>Comparison Summary</span>
+            <button class="btn btn-success btn-sm" id="copySummary">
+              <i class="far fa-copy"></i> Copy Summary
+            </button>
+          </div>
+          <div class="result-content" id="summaryContent">
+            <p>Run a comparison to see the summary</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-section">
+            <h3>CompareX</h3>
+            <p>
+              A developer-focused text comparison tool for code, JSON, logs, and
+              configuration files. See what really changed.
+            </p>
+          </div>
+          <div class="footer-section">
+            <h3>Features</h3>
+            <ul>
+              <li><i class="fas fa-check"></i> Smart JSON comparison</li>
+              <li><i class="fas fa-check"></i> Log file analysis</li>
+              <li><i class="fas fa-check"></i> Multiple view modes</li>
+              <li><i class="fas fa-check"></i> Ignore options</li>
+            </ul>
+          </div>
+          <div class="footer-section">
+            <h3>Use Cases</h3>
+            <ul>
+              <li><i class="fas fa-code"></i> Code review</li>
+              <li><i class="fas fa-file-code"></i> JSON/XML diff</li>
+              <li><i class="fas fa-server"></i> Config comparison</li>
+              <li><i class="fas fa-bug"></i> Debug logs</li>
+            </ul>
+          </div>
+          <div class="footer-section">
+            <h3>Technologies</h3>
+            <ul>
+              <li><i class="fab fa-html5"></i> HTML5</li>
+              <li><i class="fab fa-css3-alt"></i> CSS3</li>
+              <li><i class="fab fa-js"></i> JavaScript</li>
+              <li><i class="fas fa-bolt"></i> Real-time diff</li>
+            </ul>
+          </div>
+        </div>
+        <div class="copyright">
+          &copy; 2023 CompareX. Made for developers who care about the details.
+        </div>
+      </div>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>
